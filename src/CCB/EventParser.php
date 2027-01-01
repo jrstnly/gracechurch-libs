@@ -250,10 +250,13 @@ class EventParser {
 			$Event = clone $SourceEvent;
 			$Event->StartTime = date_create_from_format("Y-m-d H:i:s", $tmp->format("Y-m-d")." ".$SourceEvent->StartTime->format("H:i:s"));
 			$Event->EndTime = date_create_from_format("Y-m-d H:i:s", $tmp->format("Y-m-d")." ".$SourceEvent->EndTime->format("H:i:s"));
-			if($Event->StartTime > $AbsoluteEnd && !$this->isException($Event->StartTime, $SourceEvent))
+			if ($Event->StartTime > $AbsoluteEnd)
 				return $occurrences;
 
-			array_push($occurrences, $Event);
+			if (!$this->isException($Event->StartTime, $SourceEvent)) {
+				$Event->Occurrence = clone $Event->StartTime;
+				$occurrences[] = $Event;
+			}
 
 			$tmp->add(date_interval_create_from_date_string('1 day'));
 		}
